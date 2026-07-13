@@ -6,6 +6,7 @@ use App\Models\Revisor;
 use Illuminate\Http\Request;
 
 
+use App\Models\Article;
 // SERVE QUESTO CONTROLLER UTILE PER CONTROLLARE DASHBOARD REVISORI E MIDDLEWARE A PROTEGGERE SENSIBILI ROTTE, PERMETTONO ACCESSO SOLO UTENTI AUTENTICATI
 
 
@@ -16,8 +17,37 @@ class RevisorController extends Controller
      */
     public function index()
     {
-        //
+        $article_to_check = Article::where('is_accepted', null)->first();
+        return view('revisor.index', compact('article_to_check'));
     }
+
+
+
+
+
+
+
+    // bottoni e funzioni
+
+    public function accept(Article $article)
+    {
+
+
+
+        // metodo custom nel modello article
+        $article->setAccepted(true);
+        return redirect()->back()->with('message', 'Articolo Accettato!');
+    }
+
+    public function reject(Article $article)
+    {
+        $article->setAccepted(false);
+        return redirect()->back()->with('message', 'Articolo rifiutato.');
+    }
+
+
+
+
 
     /**
      * Show the form for creating a new resource.
@@ -69,23 +99,6 @@ class RevisorController extends Controller
 
 
 
-// bottoni e funzioni
-
-public function accept(Article $article){
-
-
-
-// metodo custom nel modello article
-$article->setAccepted(true);
-return redirect()->back()->with('message', 'Articolo Accettato!');
-
-}
-
-public function reject(Article $article){
-    $article->setAccepted(false);
-    return redirect()->back->with('message', 'Articolo ririutato!');
-
-}
 
 
 

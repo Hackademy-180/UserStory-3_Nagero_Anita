@@ -4,9 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use Illuminate\Http\Request;
+use App\Models\Category;
+
 
 class ArticleController extends Controller
 {
+
+
+
+   
+
+
     /**
      * Display a listing of the resource.
      */
@@ -36,7 +44,7 @@ class ArticleController extends Controller
      */
     public function show(Article $article)
     {
-        //
+        return view('article.show', compact('article'));
     }
 
     /**

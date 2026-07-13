@@ -15,7 +15,11 @@ class MakeUserRevisor extends Command
 {
     // Definisco come chiamare il comando e quale parametro accetta
     protected $signature = 'app:make-user-revisor {email}';
+    protected $description = 'Rende un utente revisore';
 
+
+
+    
     public function handle()
     {
         // Cerco l'utente per email
