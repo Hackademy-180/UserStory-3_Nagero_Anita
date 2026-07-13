@@ -2,116 +2,65 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Revisor;
-use Illuminate\Http\Request;
-
-
 use App\Models\Article;
-// SERVE QUESTO CONTROLLER UTILE PER CONTROLLARE DASHBOARD REVISORI E MIDDLEWARE A PROTEGGERE SENSIBILI ROTTE, PERMETTONO ACCESSO SOLO UTENTI AUTENTICATI
-
+use App\Models\User;
+use App\Mail\BecomeRevisor;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Artisan;
 
 class RevisorController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // Dashboard revisore: mostra il primo articolo da revisionare
     public function index()
     {
         $article_to_check = Article::where('is_accepted', null)->first();
         return view('revisor.index', compact('article_to_check'));
     }
 
-
-
-
-
-
-
-    // bottoni e funzioni
-
-    public function accept(Article $article)
+    // Mostra un singolo articolo
+    public function show(Article $article)
     {
-
-
-
-        // metodo custom nel modello article
-        $article->setAccepted(true);
-        return redirect()->back()->with('message', 'Articolo Accettato!');
+        return view('revisor.revisor', compact('article'));
     }
 
+    // Accetta articolo
+    public function accept(Article $article)
+    {
+        $article->setAccepted(true);
+        return redirect()->back()->with('message', 'Articolo accettato!');
+    }
+
+    // Rifiuta articolo
     public function reject(Article $article)
     {
         $article->setAccepted(false);
         return redirect()->back()->with('message', 'Articolo rifiutato.');
     }
 
-
-
-
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    // Vista "Lavora con noi"
+    public function workWithUs()
     {
-        //
+        return view('work-with-us');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    // Invia candidatura via mail
+    public function becomeRevisor(Request $request)
     {
-        //
+        $request->validate([
+            'message' => 'required|min:10',
+        ]);
+
+        Mail::to('admin@presto.it')->send(new BecomeRevisor(Auth::user(), $request->message));
+
+        return redirect()->back()->with('message', 'Richiesta inviata correttamente!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Revisor $revisor)
+    // Rende un utente revisore tramite comando artisan
+    public function makeRevisor(User $user)
     {
-        //
+        Artisan::call('app:make-user-revisor', ['email' => $user->email]);
+        return redirect('/')->with('message', 'Utente reso revisore.');
     }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Revisor $revisor)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Revisor $revisor)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Revisor $revisor)
-    {
-        //
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

@@ -45,4 +45,9 @@ ORDINE A QUESTI ANNUNCI, POICHE' VOGLIANO VEDERSI SOLO I + RECENTI
 FUNZIONALITA EXTRA ANNULLAMNETO DELLA OPERAZIONE ULTIMA DA PARTE DEL REVISORE
 
 
+role (stringa)
+role = 'user' oppure role = 'revisor'
+Più flessibile, puoi aggiungere altri ruoli in futuro
+is_revisor (booleano)
+is_revisor = false oppure is_revisor = true (+ semplice solo hai 2 stati e scelte possibili)
 

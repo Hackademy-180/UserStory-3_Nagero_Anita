@@ -11,8 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
+
+
         Schema::create('articles', function (Blueprint $table) {
             $table->id();
+            $table->string('title');
+            $table->decimal('price', 8, 2);
+            $table->text('description');
+            $table->foreignId('category_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->timestamps();
         });
     }
