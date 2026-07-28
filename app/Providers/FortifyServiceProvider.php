@@ -2,17 +2,17 @@
 
 namespace App\Providers;
 
-// use App\Actions\Fortify\CreateNewUser;
-// use App\Actions\Fortify\ResetUserPassword;
-// use App\Actions\Fortify\UpdateUserPassword;
-// use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Actions\Fortify\CreateNewUser;
+use Illuminate\Support\ServiceProvider;
+use Laravel\Fortify\Contracts\CreatesNewUsers;
+use Laravel\Fortify\Fortify;
+
+// sistema avanzato rateLimiter :use Illuminate\Support\Str;
+// use Illuminate\Cache\RateLimiter;
 // use Illuminate\Cache\RateLimiting\Limit;
 // use Illuminate\Http\Request;
-// use Illuminate\Support\Facades\RateLimiter;
- use Illuminate\Support\ServiceProvider;
-// use Illuminate\Support\Str;
-// use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
-use Laravel\Fortify\Fortify;
+
+
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -21,15 +21,24 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
-    }
+        //registro:
+        $this->app->singleton(CreatesNewUsers::class, CreateNewUser::class);
+        }
+        
+        /**
+         * Bootstrap any application services.
+        */
+        public function boot(): void
+        {
 
-    /**
-     * Bootstrap any application services.
-     */
-    public function boot(): void
-    {
-        Fortify::loginView(function () {
+        // RATELIMITER PER IL LOGIN
+        //     RateLimiter::for('login', function (Request $request) {
+        //     return Limit::perMinute(5)->by($request->email);
+        // });
+
+
+
+            Fortify::loginView(function () {
             return view('auth.login');
         });
 

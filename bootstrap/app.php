@@ -4,6 +4,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use App\Http\Middleware\IsRevisor;
+
+
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,8 +14,11 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+
+
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        //MIDDLEWARE DEVE FUNZIONARE PER REGISTRARLO (UT)
+        $middleware->alias(['iseRevisor' => IsRevisor::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -20,6 +26,4 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })->create();
 
-$middleware->alias([
-    'isRevisor' => \App\Http\Middleware\IsRevisor::class,
-]);
+

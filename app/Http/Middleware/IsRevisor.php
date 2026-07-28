@@ -6,6 +6,11 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Auth;
+
+
+
+
+
 class IsRevisor
 {
     /**
@@ -15,14 +20,14 @@ class IsRevisor
      */
 
 
+    public function handle(Request $request, Closure $next) : Response
 
 
-
-    public function handle($request, Closure $next)
+    // CICLO PER LA LOGICA, SE UN UTENTE E' REVISORE ALLORA LASCIO IL PASSAGGIO(SE AUTENTIC.)
     {
         if (Auth::user() && Auth::user()->is_revisor) {
             return $next($request);
         }
-        return redirect('/')->with('error', 'Accesso negato.');
+         return redirect('/')->with('error', 'Non sei autorizzato');
     }
 }

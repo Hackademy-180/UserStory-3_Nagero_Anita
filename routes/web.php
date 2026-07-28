@@ -1,34 +1,48 @@
+
 <?php
 
-use App\Http\Controllers\ArticleController;
-use App\Http\Controllers\CategoryController;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RevisorController;
-use Illuminate\Support\Facades\Route;
 
-// Homepage
-Route::get('/', [PublicController::class, 'home'])->name('home');
 
-// Articoli
-Route::get('/articles', [ArticleController::class, 'index'])->name('article.index');
-Route::get('/article/create', [ArticleController::class, 'create'])->name('article.create');
-Route::post('/article', [ArticleController::class, 'store'])->name('article.store');
-Route::get('/article/category/{category}', [ArticleController::class, 'byCategory'])->name('article.byCategory');
-Route::get('/article/{article}', [ArticleController::class, 'show'])->name('article.show');
 
-// Categorie
-Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('category.show');
 
-// Lavora con noi
-Route::get('/work-with-us', [RevisorController::class, 'workWithUs'])->name('work-with-us');
-Route::post('/work-with-us', [RevisorController::class, 'becomeRevisor'])->middleware('auth')->name('become.revisor');
+// ROTTE PER LA REGISTRAZIONE
+Route::get('/login', function () {
+    return view('auth.login');
+})->name('login');
 
-// Dashboard revisore — middleware isRevisor (non role:revisor)
-Route::get('/revisor', [RevisorController::class, 'index'])->middleware(['auth', 'isRevisor'])->name('revisor.index');
-Route::get('/revisor/{article}', [RevisorController::class, 'show'])->middleware(['auth', 'isRevisor'])->name('revisor.show');
-Route::patch('/revisor/accept/{article}', [RevisorController::class, 'accept'])->name('revisor.accept');
-Route::patch('/revisor/reject/{article}', [RevisorController::class, 'reject'])->name('revisor.reject');
-Route::get('/make/revisor/{user}', [RevisorController::class, 'makeRevisor'])->name('make.revisor');
+Route::get('/register', function () {
+    return view('auth.register');
+})->name('register');
 
-// Auth Fortify (login, register, logout)
-//require __DIR__ . '/auth.php';
+
+
+// ROTTE PUBBLICHE
+Route::get('/', [PublicController::class, 'homepage'])->name('homepage');
+Route::get('/articoli', [PublicController::class, 'index'])->name('article.index');
+Route::get('/articolo/dettaglio/{article}', [PublicController::class, 'show'])->name('article.show');
+Route::get('/categoria/{category}', [PublicController::class, 'category'])->name('article.category');
+// ROTTE AUTH
+Route::middleware(['auth'])->group(function () {
+    
+    // Inserimento Annuncio (Punta alla tua cartella articles)
+    Route::get('/nuovo-articolo', function () {
+        return view('articles.create');
+    })->name('article.create');
+
+    // Lavora con noi
+    Route::get('/lavora-con-noi', [RevisorController::class, 'becomeRevisor'])->name('become.revisor');
+    Route::post('/lavora-con-noi/invio', [RevisorController::class, 'sendRevisorEmail'])->name('revisor.send_email');
+
+    // REVISORE
+    // Rotta per rendere un utente revisore dal link della mail
+Route::get('/rendi/revisore/{user}', [RevisorController::class, 'makeRevisor'])->name('make.revisor');
+
+    Route::middleware(['isRevisor'])->group(function () {
+        Route::get('/revisore/dashboard', [RevisorController::class, 'index'])->name('revisor.index');
+        Route::patch('/revisore/accetta/{article}', [RevisorController::class, 'acceptArticle'])->name('revisor.accept_article');
+        Route::patch('/revisore/rifiuta/{article}', [RevisorController::class, 'rejectArticle'])->name('revisor.reject_article');
+    });
+});

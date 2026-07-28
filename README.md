@@ -44,10 +44,65 @@ ORDINE A QUESTI ANNUNCI, POICHE' VOGLIANO VEDERSI SOLO I + RECENTI
 
 FUNZIONALITA EXTRA ANNULLAMNETO DELLA OPERAZIONE ULTIMA DA PARTE DEL REVISORE
 
+QUANDO UN UTENTE SI REGISTRA IL SISTEMA HA D'INVIARE EMAIL DI BENVENUTO.
+EVENTI & LISTENER
 
-role (stringa)
-role = 'user' oppure role = 'revisor'
-Più flessibile, puoi aggiungere altri ruoli in futuro
-is_revisor (booleano)
-is_revisor = false oppure is_revisor = true (+ semplice solo hai 2 stati e scelte possibili)
+php artisan make:mail NomeMaillable
 
+metodo; 
+envelope, content, attachments- 
+Connessione ad EventServiceProvider
+Registred / evento generato
+listener, SendEmail.
+oggetto:nome,mail
+
+
+SISTEMA REGISTRAZIONE ED INVIATA MAIL ( VERIFICA PER CUI UN UT E' A RUOLO REVISORE )
+
+3 CONCETTI FONDAMENTALI PER IL CICLO DI VITA DELL'INVIO SONO:
+-Mail
+La facade mail, è l innesco  punto centralizzante per richiedere invio mail
+-Mailable
+modello con le classi php che rappresenta di struttura esatta per comporre messaggio d'invio
+-Mailer
+sono la configurazione e definiscono i servizi (locali o remoti)
+
+per un architettura solida dle viaggio che deve interpercorrere questo processo della mial, evento deve avvenirsi, ad un output pulito si usano classi, ed un pacchetto di laravel breeze, lasciando ascoltato evento del registrated, dal sendEmailVerif...
+
+Quindi una mail avrà: INVOLUCRO, Definiti: oggetto, mittente, destinatario
+
+IL CONTENUTO: template blade aiutano per rendere visivo corpo di messaggio
+
+
+
+
+
+
+
+
+
+
+
+
+
+funzione form
+
+
+
+
+
+<script>
+    const togglePassword = document.querySelector('#togglePassword');
+    const password = document.querySelector('#password');
+
+    togglePassword.addEventListener('click', function () {
+
+        // cambia tipo input
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+
+        // cambia icona
+        this.classList.toggle('bi-eye');
+        this.classList.toggle('bi-eye-slash-fill');
+    });
+</script>

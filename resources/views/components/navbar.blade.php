@@ -1,76 +1,70 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary">
-  <div class="container-fluid">
+<nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+    <div class="container">
+        {{-- LOGO --}}
+        <a class="navbar-brand fw-bold text-primary" href="{{ route('homepage') }}">Presto.it</a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-    <a class="navbar-brand" href="{{ route('home') }}">
-      BLOG_US3
-      <img src="/media/logo.jpg" alt="logo" style="height: 40px; width: 40px;">
-    </a>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            {{-- LINK SINISTRA --}}
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('homepage') }}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('article.index') }}">Tutti gli Annunci</a>
+                </li>
+            </ul>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
-      <span class="navbar-toggler-icon"></span>
-    </button>
+            {{-- LINK se ospite --}}
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                @guest
+                    {{-- VISIBILE SE NON LOGGATO --}}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('login') }}">Accedi</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary btn-sm ms-lg-2 px-3" href="{{ route('register') }}">Registrati</a>
+                    </li>
+                @else
+                    {{-- VISIBILE SOLO SE LOGGATO --}}
+                    <li class="nav-item me-3">
+                        <a class="btn btn-outline-primary btn-sm" href="{{ route('article.create') }}">Inserisci Annuncio</a>
+                    </li>
 
-    <div class="collapse navbar-collapse" id="navbarMain">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    {{-- ZONA REVISORE (Solo se; true) --}}
+                    @if(Auth::user()->is_revisor)
+                        <li class="nav-item me-3">
+                            <a class="nav-link btn btn-outline-danger btn-sm position-relative" href="{{ route('revisor.index') }}">
+                                Zona Revisore
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    {{ \App\Models\Article::where('is_accepted', null)->count() }}
+                                </span>
+                            </a>
+                        </li>
+                    @endif
 
-        <li class="nav-item">
-          <a class="nav-link" href="{{ route('home') }}">Home</a>
-        </li>
-
-        <li class="nav-item">
-          <a class="nav-link" href="{{ route('article.index') }}">Tutti gli annunci</a>
-        </li>
-
-     
-          </ul>
-        </li>
-
-        <li class="nav-item">
-          <a class="nav-link" href="{{ route('work-with-us') }}">Work With Us</a>
-        </li>
-
-{{-- Link revisore: visibile solo ai revisori loggati --}}
-@auth
-    @if(auth()->user()->role === 'revisor')
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('revisor.index') }}">Dashboard Revisore</a>
-        </li>
-    @endif
-@endauth
-
-        {{-- Dashboard revisore: visibile solo ai revisori --}}
-
-      </ul>
-
-      {{-- Auth: login/register oppure nome utente e logout --}}
-      <ul class="navbar-nav ms-auto">
-        @guest
-          <li class="nav-item">
-            <a class="nav-link" href="{{ route('login') }}">Login</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{{ route('register') }}">Register</a>
-          </li>
-        @endguest
-
-        @auth
-          <li class="nav-item">
-            <span class="nav-link">Ciao, {{ auth()->user()->name }}</span>
-          </li>
-          <li class="nav-item">
-            <form method="POST" action="{{ route('logout') }}">
-              @csrf
-              <button type="submit" class="btn btn-link nav-link">Logout</button>
-            </form>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{{ route('article.create') }}">+ Inserisci Annuncio</a>
-          </li>
-        @endauth
-
-
-      </ul>
-
+                    {{-- DROPDOWN UTENTE --}}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle fw-bold" href="#" role="button" data-bs-toggle="dropdown">
+                            Ciao, {{ Auth::user()->name }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><a class="dropdown-item" href="{{ route('become.revisor') }}">Lavora con noi</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                {{-- LOGOUT SICURO --}}
+                                <form action="/logout" method="POST">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger border-0 bg-transparent w-100 text-start">Esci</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                @endguest
+            </ul>
+        </div>
     </div>
-  </div>
 </nav>

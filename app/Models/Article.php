@@ -17,7 +17,7 @@ class Article extends Model
         'price',
         'description',
         'category_id',
-        'user_id',
+        'user_id', 'is_accepted'
     ];
 
     // Un articolo appartiene a un utente

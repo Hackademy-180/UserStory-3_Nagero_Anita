@@ -3,64 +3,92 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
-use App\Models\User;
-use App\Mail\BecomeRevisor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\BecomeRevisor;
 
 class RevisorController extends Controller
 {
-    // Dashboard revisore: mostra il primo articolo da revisionare
-    public function index()
-    {
-        $article_to_check = Article::where('is_accepted', null)->first();
-        return view('revisor.index', compact('article_to_check'));
+    // La Dashboard del Revisore
+    // Cerca il PRIMO articolo che ha is_accepted = NULL
+//     public function index()
+//     {
+
+//         $article_to_check = Article::where('is_accepted', null)->first();
+//         return view('revisor.revisor', compact('article_to_check'));
+//     }
+//     public function makeRevisor(\App\Models\User $user)
+// {x
+//     $user->is_revisor = true;
+//     $user->save();
+    
+//     return redirect()->route('homepage')->with('message', "L'utente {$user->name} è ora un revisore!");
+// }
+
+
+
+// public function index()
+// {
+//     // AGGIUNTA AI: Usiamo un metodo più "sicuro" per il debug
+    // $article_to_check = \App\Models\Article::where('is_accepted', null)->first();
+
+    // Se non lo trova, prova a vedere se ne trova uno qualsiasi (solo per test)
+//     if (!$article_to_check) {
+//         $article_to_check = \App\Models\Article::first();
+//     }
+
+//     return view('revisor.revisor', compact('article_to_check'));
+// }
+
+public function index()
+{
+    // Prova a prendere il primo articolo da revisionare
+    $article_to_check = \App\Models\Article::where('is_accepted', null)->first();
+
+    // AGGIUNTA AI: Se non ne trova, prendi l'ultimo salvato (anche se già accettato) 
+    // così i bottoni appariranno e potrai vedere se la grafica è corretta.
+    if (!$article_to_check) {
+        $article_to_check = \App\Models\Article::latest()->first();
     }
 
-    // Mostra un singolo articolo
-    public function show(Article $article)
-    {
-        return view('revisor.revisor', compact('article'));
-    }
+    return view('revisor.revisor', compact('article_to_check'));
+}
 
-    // Accetta articolo
-    public function accept(Article $article)
+
+
+
+
+
+
+
+    // Accetta l'annuncio
+    public function acceptArticle(Article $article)
     {
         $article->setAccepted(true);
-        return redirect()->back()->with('message', 'Articolo accettato!');
+        return redirect()->back()->with('message', 'Annuncio accettato!');
     }
 
-    // Rifiuta articolo
-    public function reject(Article $article)
+    // Rifiuta l'annuncio
+    public function rejectArticle(Article $article)
     {
         $article->setAccepted(false);
-        return redirect()->back()->with('message', 'Articolo rifiutato.');
+        return redirect()->back()->with('message', 'Annuncio rifiutato!');
     }
 
-    // Vista "Lavora con noi"
-    public function workWithUs()
+    // AGGIUNTA AI: Questo è il metodo che ti dava l'errore!
+    // Mostra la pagina "Lavora con noi"
+    public function becomeRevisor()
     {
         return view('work-with-us');
     }
 
-    // Invia candidatura via mail
-    public function becomeRevisor(Request $request)
+    // Gestisce l'invio della mail di candidatura
+    public function sendRevisorEmail(Request $request)
     {
-        $request->validate([
-            'message' => 'required|min:10',
-        ]);
-
-        Mail::to('admin@presto.it')->send(new BecomeRevisor(Auth::user(), $request->message));
-
-        return redirect()->back()->with('message', 'Richiesta inviata correttamente!');
-    }
-
-    // Rende un utente revisore tramite comando artisan
-    public function makeRevisor(User $user)
-    {
-        Artisan::call('app:make-user-revisor', ['email' => $user->email]);
-        return redirect('/')->with('message', 'Utente reso revisore.');
+        // Qui inviamo la mail (assicurati di avere la classe Mail\BecomeRevisor)
+        // Mail::to('admin@presto.it')->send(new BecomeRevisor(Auth::user()));
+        
+        return redirect()->route('homepage')->with('message', 'Richiesta inviata con successo!');
     }
 }

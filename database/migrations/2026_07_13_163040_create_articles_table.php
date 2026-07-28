@@ -15,6 +15,7 @@ return new class extends Migration
 
         Schema::create('articles', function (Blueprint $table) {
             $table->id();
+                $table->boolean('is_accepted')->nullable();
             $table->string('title');
             $table->decimal('price', 8, 2);
             $table->text('description');

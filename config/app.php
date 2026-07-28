@@ -2,6 +2,9 @@
 
 return [
 
+
+    // QUI Laravel si aspetta un array con chiavi
+
     /*
     |--------------------------------------------------------------------------
     | Application Name
